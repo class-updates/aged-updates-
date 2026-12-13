@@ -16,8 +16,12 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
 .meta{color:var(--mut);font-size:.8rem}.badge{background:var(--acc);color:#04210f;border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:600}
-.card p{white-space:pre-wrap}a{color:#7cc4ff}.hide{display:none}.err{color:#ff8a8a}
+.card p{white-space:pre-wrap}a{color:#7cc4ff}.hide{display:none}.err{color:#ff8a8a}.ok{color:var(--acc)}
 .actions button{margin-right:6px;padding:6px 12px}
+.mmscroll{overflow-x:auto}
+.mmscroll table{border-collapse:collapse;width:100%;font-size:.85rem}
+.mmscroll th,.mmscroll td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.mmscroll th{background:#0e2740}
 </style>
 </head>
 <body>
@@ -46,6 +50,28 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </div>
 </div>
 
+<!-- MISSING MARKS: student form -->
+<div class="card" id="mmCard">
+<b>Missing marks registration</b>
+<p class="meta">Fill in one entry for each unit with missing marks.</p>
+<input id="mmName" placeholder="Full name" autocomplete="name">
+<input id="mmReg" placeholder="Registration number (e.g. ED/AGD/3889/25)">
+<div class="row"><input id="mmCode" placeholder="Unit code (e.g. AGD 213)"><input id="mmUnit" placeholder="Unit name"></div>
+<select id="mmType"><option>CAT</option><option>Exam</option><option>Assignment</option><option>Practical</option><option>Other</option></select>
+<input id="mmLec" placeholder="Lecturer (optional)">
+<button id="mmBtn">Register missing mark</button>
+<div id="mmMsg" style="margin-top:8px"></div>
+</div>
+
+<!-- MISSING MARKS: admin list (visible only when signed in) -->
+<div class="card hide" id="mmAdmin">
+<div class="row"><b id="mmCount">Missing marks list</b><button class="alt" id="mmCsv" style="flex:0;white-space:nowrap">Download CSV</button></div>
+<div class="mmscroll"><table>
+<thead><tr><th>Name</th><th>Reg. no.</th><th>Unit code</th><th>Unit</th><th>Missing</th><th>Lecturer</th><th>Date</th><th></th></tr></thead>
+<tbody id="mmRows"></tbody>
+</table></div>
+</div>
+
 <div id="list"></div>
 </main>
 
@@ -62,6 +88,7 @@ firebase.initializeApp({
   appId:"1:1052432478372:web:cbad39e5349b7343227631"
 });
 const auth=firebase.auth(), db=firebase.firestore(), col=db.collection("announcements");
+const mmCol=db.collection("missingMarks");
 const CATS=["Announcement","Timetable","Notice","Document","Reminder"];
 const $=id=>document.getElementById(id);
 let items=[], editId=null, isAdmin=false;
@@ -86,10 +113,57 @@ col.orderBy("createdAt","desc").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...
   e=>{$("list").innerHTML='<p class="err">Could not load updates: '+esc(e.message)+'</p>';});
 $("q").oninput=render;$("cat").onchange=render;
 
+let mmUnsub=null, mmData=[];
+function mmRender(){
+  $("mmCount").textContent="Missing marks list ("+mmData.length+")";
+  $("mmRows").innerHTML=mmData.map(r=>{
+    const d=r.createdAt?r.createdAt.toDate().toLocaleDateString():"";
+    return `<tr><td>${esc(r.name)}</td><td>${esc(r.regNo)}</td><td>${esc(r.unitCode)}</td><td>${esc(r.unitName)}</td><td>${esc(r.missing)}</td><td>${esc(r.lecturer)}</td><td>${d}</td><td><button class="alt" style="padding:4px 10px" onclick="mmDel('${r.id}')">Delete</button></td></tr>`;
+  }).join("");
+}
+function mmWatch(on){
+  $("mmAdmin").classList.toggle("hide",!on);
+  if(mmUnsub){mmUnsub();mmUnsub=null;}
+  if(on){
+    mmUnsub=mmCol.orderBy("createdAt","desc").onSnapshot(s=>{
+      mmData=s.docs.map(d=>({id:d.id,...d.data()}));mmRender();
+    },e=>{$("mmCount").textContent="Could not load list: "+e.code;});
+  }
+}
+window.mmDel=async id=>{
+  if(!confirm("Delete this entry?"))return;
+  try{await mmCol.doc(id).delete();}catch(e){alert("Delete failed: "+e.code);}
+};
+$("mmBtn").onclick=async()=>{
+  const m=$("mmMsg");m.className="";m.textContent="";
+  const v=id=>$(id).value.trim();
+  const data={name:v("mmName"),regNo:v("mmReg").toUpperCase(),unitCode:v("mmCode").toUpperCase(),
+    unitName:v("mmUnit"),missing:$("mmType").value,lecturer:v("mmLec")};
+  if(!data.name||!data.regNo||!data.unitCode||!data.unitName){
+    m.className="err";m.textContent="Fill in your name, registration number, unit code and unit name.";return;
+  }
+  $("mmBtn").disabled=true;
+  try{
+    await mmCol.add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    m.className="ok";m.textContent="Registered. The class rep will follow up with the lecturer.";
+    ["mmCode","mmUnit","mmLec"].forEach(id=>$(id).value="");
+  }catch(e){m.className="err";m.textContent="Could not register ("+e.code+"). Try again.";}
+  $("mmBtn").disabled=false;
+};
+$("mmCsv").onclick=()=>{
+  const head=["Name","Reg no","Unit code","Unit","Missing","Lecturer","Date"];
+  const rows=mmData.map(r=>[r.name,r.regNo,r.unitCode,r.unitName,r.missing,r.lecturer||"",r.createdAt?r.createdAt.toDate().toLocaleDateString():""]);
+  const csv=[head,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="missing-marks.csv";a.click();
+};
+
 auth.onAuthStateChanged(u=>{
   isAdmin=!!u;
   $("loginView").classList.toggle("hide",isAdmin);
   $("formView").classList.toggle("hide",!isAdmin);
+  mmWatch(isAdmin);
   render();
 });
 $("loginBtn").onclick=()=>{
@@ -122,4 +196,4 @@ window.del=async id=>{
 };
 </script>
 </body>
-  </html>
+</html>
