@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AGED CONNECT</title>
+<title>AGED CONNECT | Student Portal</title>
+<meta name="theme-color" content="#102B50">
+<meta name="description" content="AGED CONNECT — Laikipia University student updates and academic support portal.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AGED CONNECT">
+<link rel="manifest" href="/aged-updates-/manifest.json">
+<link rel="apple-touch-icon" href="/aged-updates-/icons/icon-192.png">
 <style>
 :root{--bg:#0b1b2e;--card:#12304d;--ink:#eaf2fb;--mut:#9db4cc;--acc:#2ecc71;--line:#244766}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
@@ -25,16 +32,54 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .mmscroll table{border-collapse:collapse;width:100%;font-size:.85rem}
 .mmscroll th,.mmscroll td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
 .mmscroll th{background:#0e2740}
+
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14263d;--mut:#687b91;--acc:#d7a936;--line:#e1e8f0;--navy:#102b50;--navy2:#173d68;--green:#18865a;--shadow:0 8px 24px rgba(16,43,80,.07)}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px 16px;background:linear-gradient(120deg,#0b1d35,#173f6b);color:#fff;border:0;border-bottom:4px solid var(--acc)}
+.header-inner{max-width:1080px;margin:auto;display:flex;align-items:center;gap:14px}
+.brand-mark{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+.brand-mark img{width:50px;height:50px;object-fit:contain;border-radius:12px}
+.brand-copy h1{font-size:1.5rem;letter-spacing:.03em}.brand-copy .tag{color:#d1dfef;margin:.25rem 0 0;font-size:.85rem}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.portal-intro{background:linear-gradient(120deg,#fff,#f8fbff);border:1px solid var(--line);border-radius:20px;padding:22px;margin:2px 0 16px;box-shadow:var(--shadow)}
+.portal-intro h2{margin:0 0 6px;font-size:1.5rem;color:var(--navy)}.portal-intro p{margin:0;color:var(--mut)}
+.portal-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.portal-nav a{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:#fff;color:var(--navy);font-weight:700;border:1px solid var(--line);border-radius:13px;padding:13px 7px;box-shadow:0 3px 12px #102b5009}
+.section-label{display:flex;align-items:center;gap:9px;margin:24px 2px 8px;color:var(--navy);font-size:1rem;font-weight:800}
+.section-label:before{content:"";width:5px;height:20px;border-radius:9px;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+input,select,textarea{background:#f8fafc;color:var(--ink);border:1px solid #d8e1ec;border-radius:10px;padding:12px;margin:5px 0}
+input:focus,select:focus,textarea:focus{outline:2px solid #d7a93655;border-color:#c69a2d}
+button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+button.alt{background:#fff;color:var(--navy);border:1px solid #cbd7e4}
+.badge{background:#f8e8b8;color:#604500}.meta{color:var(--mut)}
+.pend{background:#fff0bd;color:#684d00}.appr{background:#d8f4e7;color:#075c39}.rej{background:#ffe0e0;color:#922d2d}
+.mmscroll th{background:#edf3f9;color:#203a59}.mmscroll th,.mmscroll td{border-color:var(--line)}
+#installApp{background:var(--acc);color:#172b45;border:0;border-radius:999px;padding:10px 15px;font-weight:800}
+#adminBox{border-top:4px solid var(--navy2)}#mmCard,#atCard{border-top:4px solid var(--acc)}
+#list .card h3{color:var(--navy)}#list .card p{line-height:1.55}
+.footer-note{text-align:center;color:var(--mut);font-size:.8rem;padding:18px 8px}
+@media(max-width:640px){header{padding:17px 14px}.brand-mark{width:49px;height:49px}.brand-mark img{width:44px;height:44px}.brand-copy h1{font-size:1.22rem}.brand-copy .tag{font-size:.75rem}main{padding:13px 11px 30px}.portal-intro{padding:17px}.portal-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.portal-nav a{font-size:.85rem;padding:12px 5px}.row{flex-wrap:wrap}.row>*{min-width:0}.card{padding:13px}}
+
 </style>
 </head>
 <body>
-<header>
-<h1>AGED CONNECT</h1>
-<p class="tag">Your class. Your updates. Your voice. — Hon. Fellah, AGED Class Representative</p>
-</header>
+<header><div class="header-inner">
+  <div class="brand-mark"><img src="/aged-updates-/icons/icon-192.png" alt="AGED CONNECT icon"></div>
+  <div class="brand-copy"><h1>AGED CONNECT</h1><p class="tag">LAIKIPIA UNIVERSITY · STUDENT PORTAL</p></div>
+  <div style="margin-left:auto"><button id="installApp" hidden>Install app</button></div>
+</div></header>
 <main>
-<div class="row"><input id="q" placeholder="Search announcements"><select id="cat"><option value="">All categories</option></select></div>
+<section class="portal-intro"><h2>Welcome to AGED CONNECT</h2>
+<p>Your class. Your updates. Your voice. Access class announcements, attendance and academic support in one place.</p></section>
+<nav class="portal-nav" aria-label="Portal navigation">
+<a href="#announcements">📢 Announcements</a><a href="#attendance">📅 Attendance</a>
+<a href="#missing-marks">📝 Missing marks</a><a href="#administrator">🔐 Admin</a>
+</nav>
+<div id="announcements" class="section-label">Latest announcements and class updates</div>
+<div class="row"><input id="q" placeholder="Search announcements" aria-label="Search announcements"><select id="cat" aria-label="Filter announcements"><option value="">All categories</option></select></div>
 
+<div id="administrator" class="section-label">Administrator access</div>
 <div id="adminBox" class="card">
 <div id="loginView">
 <b>Administrator login</b>
@@ -54,6 +99,7 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </div>
 
 <!-- MISSING MARKS: student form -->
+<div id="missing-marks" class="section-label">Student academic support</div>
 <div class="card" id="mmCard">
 <b>Missing marks registration</b>
 <p class="meta">Fill in one entry for each unit with missing marks.</p>
@@ -76,6 +122,7 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </div>
 
 <!-- ATTENDANCE: student form -->
+<div id="attendance" class="section-label">Class attendance</div>
 <div class="card" id="atCard">
 <b>Class attendance</b>
 <p class="meta" id="atSem"></p>
@@ -101,6 +148,7 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </div>
 
 <div id="list"></div>
+<div class="footer-note">AGED CONNECT · Laikipia University · Stay informed, stay connected.</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -299,5 +347,25 @@ window.del=async id=>{
   try{await col.doc(id).delete();}catch(e){alert("Delete failed: "+e.code);}
 };
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/aged-updates-/service-worker.js")
+    .catch(error => console.error("AGED CONNECT service worker:", error)));
+}
+let deferredInstallPrompt = null;
+const installAppButton = document.getElementById("installApp");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault(); deferredInstallPrompt = event;
+  if (installAppButton) installAppButton.hidden = false;
+});
+if (installAppButton) installAppButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null; installAppButton.hidden = true;
+});
+window.addEventListener("appinstalled", () => { if (installAppButton) installAppButton.hidden = true; });
+</script>
+
 </body>
 </html>
