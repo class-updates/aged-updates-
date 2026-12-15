@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGED CONNECT</title>
+<style>
+:root{--bg:#0b1b2e;--card:#12304d;--ink:#eaf2fb;--mut:#9db4cc;--acc:#2ecc71;--line:#244766}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.8rem}.tag{color:var(--mut);margin:.3rem 0 0}
+main{max-width:760px;margin:auto;padding:16px}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0e2740;color:var(--ink);width:100%;margin:4px 0}
+button{background:var(--acc);color:#04210f;border:0;font-weight:600;cursor:pointer;width:auto;padding:10px 16px}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.meta{color:var(--mut);font-size:.8rem}.badge{background:var(--acc);color:#04210f;border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:600}
+.card p{white-space:pre-wrap}a{color:#7cc4ff}.hide{display:none}.err{color:#ff8a8a}.ok{color:var(--acc)}
+.actions button{margin-right:6px;padding:6px 12px}
+.mmscroll{overflow-x:auto}
+.pill{border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:600}
+.pend{background:#f1c40f;color:#2a2200}.appr{background:var(--acc);color:#04210f}.rej{background:#e74c3c;color:#fff}
+.sm{padding:4px 10px;font-size:.8rem;margin:2px}
+.mmscroll table{border-collapse:collapse;width:100%;font-size:.85rem}
+.mmscroll th,.mmscroll td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.mmscroll th{background:#0e2740}
+</style>
+</head>
+<body>
+<header>
+<h1>AGED CONNECT</h1>
+<p class="tag">Your class. Your updates. Your voice. — Hon. Fellah, AGED Class Representative</p>
+</header>
+<main>
+<div class="row"><input id="q" placeholder="Search announcements"><select id="cat"><option value="">All categories</option></select></div>
+
+<div id="adminBox" class="card">
+<div id="loginView">
+<b>Administrator login</b>
+<input id="em" type="email" placeholder="Email" autocomplete="username">
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button id="loginBtn">Sign in</button> <span id="loginErr" class="err"></span>
+</div>
+<div id="formView" class="hide">
+<div class="row"><b>Publish an update</b><button class="alt" id="logoutBtn" style="flex:0">Sign out</button></div>
+<input id="t" placeholder="Title">
+<select id="fc"></select>
+<textarea id="b" rows="5" placeholder="Message"></textarea>
+<input id="l" placeholder="Optional link (e.g. Google Drive PDF)">
+<button id="saveBtn">Publish</button> <button class="alt" id="cancelBtn">Clear</button>
+<span id="saveErr" class="err"></span>
+</div>
+</div>
+
+<!-- MISSING MARKS: student form -->
+<div class="card" id="mmCard">
+<b>Missing marks registration</b>
+<p class="meta">Fill in one entry for each unit with missing marks.</p>
+<input id="mmName" placeholder="Full name" autocomplete="name">
+<input id="mmReg" placeholder="Registration number (e.g. ED/AGD/3889/25)">
+<div class="row"><input id="mmCode" placeholder="Unit code (e.g. AGD 213)"><input id="mmUnit" placeholder="Unit name"></div>
+<select id="mmType"><option>CAT</option><option>Exam</option><option>Assignment</option><option>Practical</option><option>Other</option></select>
+<input id="mmLec" placeholder="Lecturer (optional)">
+<button id="mmBtn">Register missing mark</button>
+<div id="mmMsg" style="margin-top:8px"></div>
+</div>
+
+<!-- MISSING MARKS: admin list (visible only when signed in) -->
+<div class="card hide" id="mmAdmin">
+<div class="row"><b id="mmCount">Missing marks list</b><button class="alt" id="mmCsv" style="flex:0;white-space:nowrap">Download CSV</button></div>
+<div class="mmscroll"><table>
+<thead><tr><th>Name</th><th>Reg. no.</th><th>Unit code</th><th>Unit</th><th>Missing</th><th>Lecturer</th><th>Date</th><th></th></tr></thead>
+<tbody id="mmRows"></tbody>
+</table></div>
+</div>
+
+<!-- ATTENDANCE: student form -->
+<div class="card" id="atCard">
+<b>Class attendance</b>
+<p class="meta" id="atSem"></p>
+<select id="atUnit"></select>
+<select id="atWeek"></select>
+<input id="atName" placeholder="Full name" autocomplete="name">
+<input id="atReg" placeholder="Registration number (e.g. ED/AGD/3889/25)">
+<button id="atBtn">I attended</button>
+<div id="atMsg" style="margin-top:8px"></div>
+</div>
+
+<!-- ATTENDANCE: admin panel (visible only when signed in) -->
+<div class="card hide" id="atAdmin">
+<b id="atCount">Attendance</b>
+<div class="row"><select id="adUnit"></select><select id="adWeek"></select><select id="adStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select></div>
+<div class="mmscroll"><table>
+<thead><tr><th>Name</th><th>Reg. no.</th><th>Unit</th><th>Week</th><th>Status</th><th></th></tr></thead>
+<tbody id="atRows"></tbody>
+</table></div>
+<button class="alt" id="atSumBtn" style="margin-top:10px">Show summary for selected unit</button>
+<div id="atSum" class="mmscroll" style="margin-top:10px"></div>
+<button class="alt hide" id="atCsv" style="margin-top:8px">Download summary CSV</button>
+</div>
+
+<div id="list"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBJiePwUCAfHo2UM8nfu0g8cpyQ_u_msOQ",
+  authDomain:"aged-updates.firebaseapp.com",
+  projectId:"aged-updates",
+  storageBucket:"aged-updates.firebasestorage.app",
+  messagingSenderId:"1052432478372",
+  appId:"1:1052432478372:web:cbad39e5349b7343227631"
+});
+const auth=firebase.auth(), db=firebase.firestore(), col=db.collection("announcements");
+const mmCol=db.collection("missingMarks");
+const CATS=["Announcement","Timetable","Notice","Document","Reminder"];
+const $=id=>document.getElementById(id);
+let items=[], editId=null, isAdmin=false;
+
+CATS.forEach(c=>{$("cat").add(new Option(c,c));$("fc").add(new Option(c,c));});
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:"";
+
+function render(){
+  const q=$("q").value.toLowerCase(), c=$("cat").value;
+  const rows=items.filter(i=>(!c||i.category===c)&&(!q||(i.title+" "+i.body).toLowerCase().includes(q)));
+  $("list").innerHTML=rows.length?rows.map(i=>{
+    const d=i.createdAt?i.createdAt.toDate().toLocaleString():"just now";
+    const u=safeUrl(i.link);
+    return `<div class="card"><span class="badge">${esc(i.category)}</span> <span class="meta">${d}</span>
+    <h3>${esc(i.title)}</h3><p>${esc(i.body)}</p>
+    ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Open document / link</a>`:""}
+    ${isAdmin?`<div class="actions"><button onclick="edit('${i.id}')">Edit</button><button class="alt" onclick="del('${i.id}')">Delete</button></div>`:""}</div>`;
+  }).join(""):'<p class="meta">No announcements found.</p>';
+}
+col.orderBy("createdAt","desc").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render();},
+  e=>{$("list").innerHTML='<p class="err">Could not load updates: '+esc(e.message)+'</p>';});
+$("q").oninput=render;$("cat").onchange=render;
+
+let mmUnsub=null, mmData=[];
+function mmRender(){
+  $("mmCount").textContent="Missing marks list ("+mmData.length+")";
+  $("mmRows").innerHTML=mmData.map(r=>{
+    const d=r.createdAt?r.createdAt.toDate().toLocaleDateString():"";
+    return `<tr><td>${esc(r.name)}</td><td>${esc(r.regNo)}</td><td>${esc(r.unitCode)}</td><td>${esc(r.unitName)}</td><td>${esc(r.missing)}</td><td>${esc(r.lecturer)}</td><td>${d}</td><td><button class="alt" style="padding:4px 10px" onclick="mmDel('${r.id}')">Delete</button></td></tr>`;
+  }).join("");
+}
+function mmWatch(on){
+  $("mmAdmin").classList.toggle("hide",!on);
+  if(mmUnsub){mmUnsub();mmUnsub=null;}
+  if(on){
+    mmUnsub=mmCol.orderBy("createdAt","desc").onSnapshot(s=>{
+      mmData=s.docs.map(d=>({id:d.id,...d.data()}));mmRender();
+    },e=>{$("mmCount").textContent="Could not load list: "+e.code;});
+  }
+}
+window.mmDel=async id=>{
+  if(!confirm("Delete this entry?"))return;
+  try{await mmCol.doc(id).delete();}catch(e){alert("Delete failed: "+e.code);}
+};
+$("mmBtn").onclick=async()=>{
+  const m=$("mmMsg");m.className="";m.textContent="";
+  const v=id=>$(id).value.trim();
+  const data={name:v("mmName"),regNo:v("mmReg").toUpperCase(),unitCode:v("mmCode").toUpperCase(),
+    unitName:v("mmUnit"),missing:$("mmType").value,lecturer:v("mmLec")};
+  if(!data.name||!data.regNo||!data.unitCode||!data.unitName){
+    m.className="err";m.textContent="Fill in your name, registration number, unit code and unit name.";return;
+  }
+  $("mmBtn").disabled=true;
+  try{
+    await mmCol.add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    m.className="ok";m.textContent="Registered. The class rep will follow up with the lecturer.";
+    ["mmCode","mmUnit","mmLec"].forEach(id=>$(id).value="");
+  }catch(e){m.className="err";m.textContent="Could not register ("+e.code+"). Try again.";}
+  $("mmBtn").disabled=false;
+};
+$("mmCsv").onclick=()=>{
+  const head=["Name","Reg no","Unit code","Unit","Missing","Lecturer","Date"];
+  const rows=mmData.map(r=>[r.name,r.regNo,r.unitCode,r.unitName,r.missing,r.lecturer||"",r.createdAt?r.createdAt.toDate().toLocaleDateString():""]);
+  const csv=[head,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="missing-marks.csv";a.click();
+};
+
+
+/* ===== ATTENDANCE ===== */
+const SEM=1;
+const UNITS=[["AGE 222","Agricultural Production Economics"],["ZOO 212","Cell Biology"],["AGD 214","Curriculum Development in Agriculture Education"],["ZOO 211","Ecology"],["EPS 211","Educational Psychology"],["EDC 212","General Methods of Teaching"],["BOT 122","General Microbiology"],["EDC 211","Principles and Theory of Curriculum Development"],["EDF 211","Sociology of Education"],["AGD 213","Soil Fertility and Plant Nutrition"],["BOT 212","Taxonomy of Higher Plants"]];
+const atCol=db.collection("attendance");
+$("atSem").textContent="Semester "+SEM+" · Weeks 1 to 12. Tick your attendance once per unit per week. The class rep will approve it.";
+UNITS.forEach(u=>{$("atUnit").add(new Option(u[0]+" "+u[1],u[0]));$("adUnit").add(new Option(u[0]+" "+u[1],u[0]));});
+$("adUnit").add(new Option("All units",""),0);$("adUnit").value="";
+$("adWeek").add(new Option("All weeks",""));
+for(let w=1;w<=12;w++){$("atWeek").add(new Option("Week "+w,w));$("adWeek").add(new Option("Week "+w,w));}
+const unitName=c=>(UNITS.find(u=>u[0]===c)||["",""])[1];
+let atData=[], atUnsub=null;
+
+$("atBtn").onclick=async()=>{
+  const m=$("atMsg");m.className="";m.textContent="";
+  const name=$("atName").value.trim(), regNo=$("atReg").value.trim().toUpperCase();
+  const unitCode=$("atUnit").value, week=Number($("atWeek").value);
+  if(!name||!regNo){m.className="err";m.textContent="Fill in your name and registration number.";return;}
+  const id=[SEM,unitCode,week,regNo].join("_").replace(/[^A-Za-z0-9_]/g,"_");
+  $("atBtn").disabled=true;
+  try{
+    await atCol.doc(id).set({name,regNo,unitCode,unitName:unitName(unitCode),week,semester:SEM,
+      status:isAdmin?"approved":"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    m.className="ok";m.textContent=isAdmin?"Marked present.":"Sent. Waiting for the class rep to approve.";
+  }catch(e){
+    m.className="err";
+    m.textContent=e.code==="permission-denied"?"You already submitted for this unit and week.":"Could not send ("+e.code+"). Try again.";
+  }
+  $("atBtn").disabled=false;
+};
+
+function atRender(){
+  const u=$("adUnit").value,w=$("adWeek").value,st=$("adStatus").value;
+  const rows=atData.filter(r=>r.semester===SEM&&(!u||r.unitCode===u)&&(!w||String(r.week)===w)&&(!st||r.status===st));
+  $("atCount").textContent="Attendance ("+rows.length+" shown)";
+  $("atRows").innerHTML=rows.map(r=>{
+    const cls=r.status==="approved"?"appr":r.status==="rejected"?"rej":"pend";
+    return `<tr><td>${esc(r.name)}</td><td>${esc(r.regNo)}</td><td>${esc(r.unitCode)}</td><td>${r.week}</td><td><span class="pill ${cls}">${esc(r.status)}</span></td>
+    <td><button class="sm" onclick="atSet('${r.id}','approved')">Approve</button><button class="alt sm" onclick="atSet('${r.id}','rejected')">Reject</button><button class="alt sm" onclick="atDel('${r.id}')">Delete</button></td></tr>`;
+  }).join("");
+}
+["adUnit","adWeek","adStatus"].forEach(id=>$(id).onchange=atRender);
+window.atSet=async(id,status)=>{try{await atCol.doc(id).update({status});}catch(e){alert("Failed: "+e.code);}};
+window.atDel=async id=>{if(!confirm("Delete this entry?"))return;try{await atCol.doc(id).delete();}catch(e){alert("Failed: "+e.code);}};
+
+let sumRows=[];
+$("atSumBtn").onclick=()=>{
+  const u=$("adUnit").value;
+  if(!u){$("atSum").innerHTML='<p class="err">Choose one unit first (not All units).</p>';return;}
+  const map={};
+  atData.filter(r=>r.semester===SEM&&r.unitCode===u&&r.status==="approved").forEach(r=>{
+    (map[r.regNo]=map[r.regNo]||{name:r.name,w:{}}).w[r.week]=1;
+  });
+  const regs=Object.keys(map).sort();
+  const head=["Name","Reg no",...Array.from({length:12},(_,i)=>"W"+(i+1)),"Total"];
+  sumRows=regs.map(k=>{const w=map[k].w;return [map[k].name,k,...Array.from({length:12},(_,i)=>w[i+1]?"✓":""),Object.keys(w).length];});
+  $("atSum").innerHTML=`<b>${esc(u)} ${esc(unitName(u))} · Semester ${SEM}</b><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${sumRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("atCsv").classList.toggle("hide",!sumRows.length);
+  $("atCsv").dataset.head=JSON.stringify(head);$("atCsv").dataset.unit=u;
+};
+$("atCsv").onclick=()=>{
+  const head=JSON.parse($("atCsv").dataset.head);
+  const csv=[head,...sumRows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="attendance-"+$("atCsv").dataset.unit.replace(/\W+/g,"-")+"-sem"+SEM+".csv";a.click();
+};
+function atWatch(on){
+  $("atAdmin").classList.toggle("hide",!on);
+  if(atUnsub){atUnsub();atUnsub=null;}
+  if(on){atUnsub=atCol.orderBy("createdAt","desc").onSnapshot(s=>{
+    atData=s.docs.map(d=>({id:d.id,...d.data()}));atRender();
+  },e=>{$("atCount").textContent="Could not load: "+e.code;});}
+}
+
+auth.onAuthStateChanged(u=>{
+  isAdmin=!!u;
+  atWatch(isAdmin);
+  $("loginView").classList.toggle("hide",isAdmin);
+  $("formView").classList.toggle("hide",!isAdmin);
+  mmWatch(isAdmin);
+  render();
+});
+$("loginBtn").onclick=()=>{
+  $("loginErr").textContent="";
+  auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value)
+    .catch(e=>$("loginErr").textContent="Login failed: "+e.code);
+};
+$("logoutBtn").onclick=()=>auth.signOut();
+
+function clearForm(){editId=null;$("t").value=$("b").value=$("l").value="";$("saveBtn").textContent="Publish";}
+$("cancelBtn").onclick=clearForm;
+$("saveBtn").onclick=async()=>{
+  $("saveErr").textContent="";
+  const data={title:$("t").value.trim(),body:$("b").value.trim(),category:$("fc").value,link:$("l").value.trim()};
+  if(!data.title||!data.body){$("saveErr").textContent="Title and message are required.";return;}
+  try{
+    if(editId) await col.doc(editId).update(data);
+    else await col.add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    clearForm();
+  }catch(e){$("saveErr").textContent="Not allowed or failed: "+e.code;}
+};
+window.edit=id=>{
+  const i=items.find(x=>x.id===id);if(!i)return;
+  editId=id;$("t").value=i.title;$("b").value=i.body;$("fc").value=i.category;$("l").value=i.link||"";
+  $("saveBtn").textContent="Save changes";window.scrollTo({top:0,behavior:"smooth"});
+};
+window.del=async id=>{
+  if(!confirm("Delete this announcement?"))return;
+  try{await col.doc(id).delete();}catch(e){alert("Delete failed: "+e.code);}
+};
+</script>
+</body>
+</html>
